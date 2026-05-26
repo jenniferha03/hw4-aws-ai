@@ -10,79 +10,79 @@
 
 Lambda function integrated with API Gateway (`GET /hello`, public).
 
-![Lambda function overview](01-api-gateway-lambda.png)
+Lambda function overview
 
-API resources and methods.
+API resources and methods
 
-![API Gateway resources](01-api-gateway-resources.png)
+API Gateway resources
 
-Production stage and invoke URL (API ID redacted).
+Production stage and invoke URL (API ID redacted)
 
-![API Gateway stage prod](01-api-gateway-stages.png)
+API Gateway stage prod
 
-Postman test `GET /hello` → 200 OK.
+Postman test `GET /hello` → 200 OK
 
-![Postman hello test](01-test-postman.png)
+Postman hello test
 
 ---
 
 ## 2. Cognito
 
-User pool overview (pool ID / account redacted).
+User pool overview (pool ID / account redacted)
 
-![Cognito user pool](02-cognito.png)
+Cognito user pool
 
-App client and test user.
+App client and test user
 
-![Cognito app clients](02-cognito-app-clients.png)
+Cognito app clients
 
-![Cognito test user](02-cognito-test-user.png)
+Cognito test user
 
-API Gateway Cognito authorizer on protected routes.
+API Gateway Cognito authorizer on protected routes
 
-![API Gateway authorizer](02-cognito-api-gateway-authorizers.png)
+API Gateway authorizer
 
 ---
 
 ## 3. S3
 
-Data bucket prefixes: `raw/`, `cleaned/`, `parquet/`, `models/`, `artifacts/`, `glue-scripts/`.
+Data bucket prefixes: `raw/`, `cleaned/`, `parquet/`, `models/`, `artifacts/`, `glue-scripts/`
 
-![S3 bucket prefixes](03-s3-bucket-prefixes.png)
+S3 bucket prefixes
 
-Bucket security: block public access and encryption.
+Bucket security: block public access and encryption
 
-![S3 permissions](03-s3-security-permissions.png)
+S3 permissions
 
-![S3 encryption](03-s3-security-encryption.png)
+S3 encryption
 
 ---
 
 ## 4. VPC, ALB, EC2, VPC Link, Presign API
 
-VPC subnets and NACL / security groups.
+VPC subnets and NACL / security groups
 
-![VPC subnets](04-vpc-subnets.png)
+VPC subnets
 
-![VPC NACL and SG](04-vpc-nacl-sg.png)
+VPC NACL and SG
 
-ALB and NLB target groups (healthy).
+ALB and NLB target groups (healthy)
 
-![ALB target group](04-alb-targets-01.png)
+ALB target group
 
-![NLB target group](04-alb-targets-02.png)
+NLB target group
 
-EC2 instance running Spring Boot (instance ID redacted).
+EC2 instance running Spring Boot (instance ID redacted)
 
-![EC2 instance](04-ec2-instance.png)
+EC2 instance
 
-API Gateway VPC Link to private NLB.
+API Gateway VPC Link to private NLB
 
-![VPC Link](04-api-vpc-link.png)
+VPC Link
 
-`POST /api/upload/presign` with Cognito authorizer.
+`POST /api/upload/presign` with Cognito authorizer
 
-![Presign method](04-api-presign-method.png)
+Presign method
 
 ---
 
@@ -90,73 +90,73 @@ API Gateway VPC Link to private NLB.
 
 CSV uploaded to `raw/` via pre-signed URL.
 
-![S3 raw upload](05-s3-upload.png)
+S3 raw upload
 
-EventBridge rule: S3 `raw/` CSV → Step Functions.
+EventBridge rule: S3 `raw/` CSV → Step Functions
 
-![EventBridge rule](06-eventbridge-rule.png)
+EventBridge rule
 
-Step Functions execution (S3 upload trigger).
+Step Functions execution (S3 upload trigger)
 
-![Step Functions execution](06-stepfunctions-execution.png)
+Step Functions execution
 
 ---
 
 ## 6. Glue ETL
 
-Glue Data Catalog database.
+Glue Data Catalog database
 
-![Glue catalog](07-glue-catalog.png)
+Glue catalog
 
-Glue jobs (clean CSV → parquet).
+Glue jobs (clean CSV → parquet)
 
-![Glue jobs](07-glue-jobs.png)
+Glue jobs
 
-Glue workflow graph (Job1 → Job2).
+Glue workflow graph (Job1 → Job2)
 
-![Glue workflow](07-glue-workflow.png)
+Glue workflow
 
-S3 outputs after ETL.
+S3 outputs after ETL
 
-![S3 cleaned output](07-glue-s3-output-cleaned.png)
+S3 cleaned output
 
-![S3 parquet output](07-glue-s3-output-parquet.png)
+S3 parquet output
 
 ---
 
 ## 7. Full pipeline (Step Functions + SageMaker training)
 
-Step Functions executions (includes failed debug runs; latest run **Succeeded**).
+Step Functions executions (includes failed debug runs; latest run **Succeeded**)
 
-![Step Functions executions list](08-stepfunctions-pipeline-succeeded.png)
+Step Functions executions list
 
-Successful execution graph: Glue workflow → SageMaker training.
+Successful execution graph: Glue workflow → SageMaker training
 
-![Step Functions graph](08-stepfunctions-pipeline-succeeded-graph.png)
+Step Functions graph
 
-SageMaker training job **Completed**.
+SageMaker training job **Completed**
 
-![SageMaker training completed](08-sagemaker-training-completed.png)
+SageMaker training completed
 
-Model artifact on S3.
+Model artifact on S3
 
-![S3 model artifact](08-s3-model-artifact.png)
+S3 model artifact
 
 ---
 
 ## 8. SageMaker endpoint + inference
 
-SageMaker model (container + model data).
+SageMaker model (container + model data)
 
-![SageMaker model](09-sagemaker-model.png)
+SageMaker model
 
-Endpoint **InService**.
+Endpoint **InService**
 
-![SageMaker endpoint InService](09-sagemaker-endpoint-inservice.png)
+SageMaker endpoint InService
 
-Invoke test: `POST /invocations` → HTTP 200 (CloudWatch).
+Invoke test: `POST /invocations` → HTTP 200 (CloudWatch)
 
-![Endpoint invoke log](09-sagemaker-endpoint-invoke.png)
+Endpoint invoke log
 
 ---
 
