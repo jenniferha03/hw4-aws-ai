@@ -1,0 +1,149 @@
+{
+  "Comment": "S3 upload trigger → Glue workflow → SageMaker training",
+  "StartAt": "PrepareInput",
+  "States": {
+    "PrepareInput": {
+      "Type": "Pass",
+      "Parameters": {
+        "bucket.$": "$.bucket",
+        "key.$": "$.key",
+        "input_key.$": "$.key",
+        "trainingJobName.$": "States.Format('sensor-train-{}', States.ArrayGetItem(States.StringSplit(States.ArrayGetItem(States.StringSplit($$.Execution.Id, ':'), 7), '_'), 0))"
+      },
+      "Next": "StartGlueWorkflow"
+    },
+    "StartGlueWorkflow": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:startWorkflowRun",
+      "Parameters": {
+        "Name": "${glue_workflow_name}",
+        "RunProperties": {
+          "input_key.$": "$.input_key"
+        }
+      },
+      "ResultPath": "$.glueRun",
+      "Next": "WaitForGlue"
+    },
+    "WaitForGlue": {
+      "Type": "Wait",
+      "Seconds": 30,
+      "Next": "CheckGlueWorkflow"
+    },
+    "CheckGlueWorkflow": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:getWorkflowRun",
+      "Parameters": {
+        "Name": "${glue_workflow_name}",
+        "RunId.$": "$.glueRun.RunId"
+      },
+      "ResultPath": "$.glueStatus",
+      "Next": "GlueComplete?"
+    },
+    "GlueComplete?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.glueStatus.Run.Status",
+          "StringEquals": "COMPLETED",
+          "Next": "StartSageMakerTraining"
+        },
+        {
+          "Variable": "$.glueStatus.Run.Status",
+          "StringEquals": "RUNNING",
+          "Next": "WaitForGlue"
+        }
+      ],
+      "Default": "GlueFailed"
+    },
+    "GlueFailed": {
+      "Type": "Fail",
+      "Error": "GlueWorkflowFailed",
+      "Cause": "Glue workflow did not complete successfully"
+    },
+    "StartSageMakerTraining": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:sagemaker:createTrainingJob",
+      "Parameters": {
+        "TrainingJobName.$": "$.trainingJobName",
+        "RoleArn": "${sagemaker_training_role_arn}",
+        "AlgorithmSpecification": {
+          "TrainingImage": "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-scikit-learn:1.2-1-cpu-py3",
+          "TrainingInputMode": "File"
+        },
+        "InputDataConfig": [
+          {
+            "ChannelName": "train",
+            "DataSource": {
+              "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": "${training_data_s3_uri}",
+                "S3DataDistributionType": "FullyReplicated"
+              }
+            },
+            "ContentType": "text/csv"
+          }
+        ],
+        "OutputDataConfig": {
+          "S3OutputPath": "${model_output_s3_uri}"
+        },
+        "ResourceConfig": {
+          "InstanceType": "ml.m5.large",
+          "InstanceCount": 1,
+          "VolumeSizeInGB": 10
+        },
+        "StoppingCondition": {
+          "MaxRuntimeInSeconds": 3600
+        },
+        "HyperParameters": {
+          "sagemaker_program": "train.py",
+          "sagemaker_submit_directory": "${training_script_s3_uri}"
+        }
+      },
+      "ResultPath": "$.trainingStart",
+      "Next": "WaitForTraining"
+    },
+    "WaitForTraining": {
+      "Type": "Wait",
+      "Seconds": 60,
+      "Next": "CheckTraining"
+    },
+    "CheckTraining": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:sagemaker:describeTrainingJob",
+      "Parameters": {
+        "TrainingJobName.$": "$.trainingJobName"
+      },
+      "ResultPath": "$.trainingStatus",
+      "Next": "TrainingComplete?"
+    },
+    "TrainingComplete?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.trainingStatus.TrainingJobStatus",
+          "StringEquals": "Completed",
+          "Next": "Done"
+        },
+        {
+          "Variable": "$.trainingStatus.TrainingJobStatus",
+          "StringEquals": "InProgress",
+          "Next": "WaitForTraining"
+        },
+        {
+          "Variable": "$.trainingStatus.TrainingJobStatus",
+          "StringEquals": "Stopping",
+          "Next": "WaitForTraining"
+        }
+      ],
+      "Default": "TrainingFailed"
+    },
+    "TrainingFailed": {
+      "Type": "Fail",
+      "Error": "SageMakerTrainingFailed",
+      "Cause": "SageMaker training job did not complete successfully"
+    },
+    "Done": {
+      "Type": "Succeed"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+# Terraform
+terraform/modules/lambda/build/
+terraform/modules/sagemaker/.train_source.*
+terraform/modules/sagemaker/.inference_source.*
+terraform/tfplan
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+*.tfvars
+!terraform.tfvars.example
+
+# Java / Spring Boot
+spring-boot-upload/target/
+spring-boot-upload/.gradle/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE / editor
+.idea/
+.vscode/
+.cursor/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.pem
+credentials
+
+# Local overrides
+*.local

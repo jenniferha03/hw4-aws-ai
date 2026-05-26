@@ -1,0 +1,16 @@
+server:
+  port: 8080
+
+app:
+  aws:
+    region: ${AWS_REGION:us-east-1}
+  s3:
+    bucket: ${S3_BUCKET:CHANGE_ME}
+    key-prefix: ${S3_KEY_PREFIX:raw/}
+    presign-expiry-seconds: 900
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

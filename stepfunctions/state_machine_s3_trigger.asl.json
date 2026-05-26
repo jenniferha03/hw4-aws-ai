@@ -1,0 +1,19 @@
+{
+  "Comment": "Minimal stub: acknowledge S3 upload (use state_machine.asl.json for full pipeline)",
+  "StartAt": "PrepareInput",
+  "States": {
+    "PrepareInput": {
+      "Type": "Pass",
+      "Parameters": {
+        "bucket.$": "$.bucket",
+        "key.$": "$.key",
+        "status": "received",
+        "message": "CSV upload triggered this execution"
+      },
+      "Next": "Done"
+    },
+    "Done": {
+      "Type": "Succeed"
+    }
+  }
+}

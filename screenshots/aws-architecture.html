@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sensor Pipeline — AWS Architecture</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 900px; margin: 2rem auto; line-height: 1.5; color: #111; }
+    h1 { font-size: 1.6rem; border-bottom: 2px solid #232f3e; padding-bottom: 0.5rem; }
+    h2 { font-size: 1.2rem; margin-top: 2rem; color: #232f3e; page-break-before: always; }
+    h2:first-of-type { page-break-before: avoid; }
+    img { max-width: 100%; border: 1px solid #ddd; margin: 0.75rem 0 1.5rem; }
+    p, li { font-size: 0.95rem; }
+    hr { margin: 2rem 0; border: none; border-top: 1px solid #eee; }
+    .meta { color: #555; font-size: 0.9rem; }
+    @media print { body { margin: 1cm; } h2 { page-break-before: always; } }
+  </style>
+</head>
+<body>
+<p class="meta"><strong>Project:</strong> sensor-pipeline (dev) · <strong>Region:</strong> us-east-1</p>
+<h1>Sensor Pipeline — AWS Architecture</h1>
+<p>API Gateway → Cognito → VPC Link → Spring Boot → S3 → EventBridge → Step Functions → Glue → SageMaker</p>
+
+<h2>1. API Gateway + Lambda</h2>
+<img src="01-api-gateway-lambda.png" alt="Lambda" />
+<img src="01-api-gateway-resources.png" alt="API resources" />
+<img src="01-api-gateway-stages.png" alt="API stage" />
+<img src="01-test-postman.png" alt="Postman test" />
+
+<h2>2. Cognito</h2>
+<img src="02-cognito.png" alt="Cognito pool" />
+<img src="02-cognito-app-clients.png" alt="App client" />
+<img src="02-cognito-test-user.png" alt="Test user" />
+<img src="02-cognito-api-gateway-authorizers.png" alt="Authorizer" />
+
+<h2>3. S3</h2>
+<img src="03-s3-bucket-prefixes.png" alt="S3 prefixes" />
+<img src="03-s3-security-permissions.png" alt="S3 permissions" />
+<img src="03-s3-security-encryption.png" alt="S3 encryption" />
+
+<h2>4. VPC, ALB, EC2, VPC Link, Presign API</h2>
+<img src="04-vpc-subnets.png" alt="VPC subnets" />
+<img src="04-vpc-nacl-sg.png" alt="NACL SG" />
+<img src="04-alb-targets-01.png" alt="ALB targets" />
+<img src="04-alb-targets-02.png" alt="NLB targets" />
+<img src="04-ec2-instance.png" alt="EC2" />
+<img src="04-api-vpc-link.png" alt="VPC Link" />
+<img src="04-api-presign-method.png" alt="Presign" />
+
+<h2>5. Upload + Step Functions trigger</h2>
+<img src="05-s3-upload.png" alt="S3 upload" />
+<img src="06-eventbridge-rule.png" alt="EventBridge" />
+<img src="06-stepfunctions-execution.png" alt="SFN execution" />
+
+<h2>6. Glue ETL</h2>
+<img src="07-glue-catalog.png" alt="Glue catalog" />
+<img src="07-glue-jobs.png" alt="Glue jobs" />
+<img src="07-glue-workflow.png" alt="Glue workflow" />
+<img src="07-glue-s3-output-cleaned.png" alt="cleaned" />
+<img src="07-glue-s3-output-parquet.png" alt="parquet" />
+
+<h2>7. Full pipeline (Step Functions + SageMaker training)</h2>
+<img src="08-stepfunctions-pipeline-succeeded.png" alt="SFN list" />
+<img src="08-stepfunctions-pipeline-succeeded-graph.png" alt="SFN graph" />
+<img src="08-sagemaker-training-completed.png" alt="Training" />
+<img src="08-s3-model-artifact.png" alt="Model S3" />
+
+<h2>8. SageMaker endpoint + inference</h2>
+<img src="09-sagemaker-model.png" alt="Model" />
+<img src="09-sagemaker-endpoint-inservice.png" alt="Endpoint" />
+<img src="09-sagemaker-endpoint-invoke.png" alt="Invoke" />
+
+</body>
+</html>
